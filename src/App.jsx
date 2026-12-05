@@ -5,6 +5,32 @@ import {
   LoaderCircle, CheckCircle, Lock
 } from 'lucide-react'
 
+function GiftOption({ gift, checked, onToggle }) {
+  // Indisponível só bloqueia quem ainda não reservou; quem já reservou pode desmarcar e liberar a vaga.
+  const blocked = gift.available === false && !checked
+  const status = blocked
+    ? 'ITEM NÃO MAIS DISPONÍVEL PARA SELEÇÃO.'
+    : checked ? 'Selecionado' : 'Disponível'
+
+  return (
+    <label className={`gift-option${checked ? ' is-selected' : ''}${blocked ? ' is-disabled' : ''}`}>
+      <input
+        type="checkbox"
+        className="gift-input"
+        checked={checked}
+        disabled={blocked}
+        onChange={() => onToggle(gift.id)}
+      />
+      <span className="custom-checkbox" aria-hidden="true">{checked ? '✓' : ''}</span>
+      <span className="gift-text">
+        <strong>{gift.name}</strong>
+        <small>{[gift.brand, gift.model].filter(Boolean).join(' ')}</small>
+      </span>
+      <small className="gift-status">{status}</small>
+    </label>
+  )
+}
+
 export default function App() {
   const [screen, setScreen] = useState('home')
   const [name, setName] = useState('')
@@ -44,9 +70,9 @@ export default function App() {
     }
   }
 
-  async function loadGuest(accessToken = token) {
+  async function loadGuest(accessToken = token, keepMessage = false) {
     setLoading(true)
-    setMessage('')
+    if (!keepMessage) setMessage('')
 
     try {
       const { data, error } = await supabase.rpc('get_guest_data', {
@@ -79,8 +105,8 @@ export default function App() {
       if (error) throw error
       if (data?.success === false) throw new Error(data.message || 'Não foi possível salvar.')
 
+      await loadGuest(token, true)
       setMessage('Seus presentes foram atualizados! 💙')
-      await loadGuest(token)
     } catch (error) {
       setMessage(error.message)
     } finally {
@@ -222,31 +248,16 @@ export default function App() {
             <div className="category" key={category.id || category.name}>
               <h3>{category.name}</h3>
               {(category.gifts || []).map(gift => (
-                <label className="gift-option" key={gift.id}>
-                 <span
-  className={`custom-checkbox ${
-    selected.includes(gift.id) ? 'checked' : ''
-  } ${gift.available === false ? 'disabled' : ''}`}
-  onClick={() =>
-    gift.available !== false && toggleGift(gift.id)
-  }
->
-  {selected.includes(gift.id) ? '✓' : ''}
-</span>
-
-<span>
-  <strong>{gift.name}</strong>
-  <small>{gift.brand || ''} {gift.model || ''}</small>
-</span>
-
-<small>
-  {gift.available === false ? 'Indisponível' : 'Disponível'}
-</small>
-</label>
-))}
-</div>
-))}
-<button className="primary-button full" onClick={saveSelection} disabled={loading}>
+                <GiftOption
+                  key={gift.id}
+                  gift={gift}
+                  checked={selected.includes(gift.id)}
+                  onToggle={toggleGift}
+                />
+              ))}
+            </div>
+          ))}
+          <button className="primary-button full" onClick={saveSelection} disabled={loading}>
   {loading ? 'Salvando...' : 'Salvar minhas escolhas'}
 </button>
 </section>
