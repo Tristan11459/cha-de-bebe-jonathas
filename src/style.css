@@ -503,3 +503,19 @@ input[type="checkbox"] {
   cursor: pointer !important;
   accent-color: #3188c9;
 }
+.gift-option {
+  display: flex !important;
+  align-items: center !important;
+  gap: 12px !important;
+  cursor: pointer !important;
+}
+.gift-option input[type="checkbox"] {
+  display: block !important;
+  flex: 0 0 20px !important;
+  position: static !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  appearance: auto !important;
+  width: 20px !important;
+  height: 20px !important;
+}
