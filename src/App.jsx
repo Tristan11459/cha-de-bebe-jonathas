@@ -223,25 +223,34 @@ export default function App() {
               <h3>{category.name}</h3>
               {(category.gifts || []).map(gift => (
                 <label className="gift-option" key={gift.id}>
-                  <input type="checkbox"
-                    checked={selected.includes(gift.id)}
-                    onChange={() => toggleGift(gift.id)}
-                    disabled={gift.available === false}
-                  />
-                  <span>
-                    <strong>{gift.name}</strong>
-                    <small>{gift.brand || ''} {gift.model || ''}</small>
-                  </span>
-                  <small>{gift.available === false ? 'Indisponível' : 'Disponível'}</small>
-                </label>
-              ))}
-            </div>
-          ))}
-          <button className="primary-button full" onClick={saveSelection} disabled={loading}>
-            {loading ? 'Salvando...' : 'Salvar minhas escolhas'}
-          </button>
-        </section>
-      )}
+                 <span
+  className={`custom-checkbox ${
+    selected.includes(gift.id) ? 'checked' : ''
+  } ${gift.available === false ? 'disabled' : ''}`}
+  onClick={() =>
+    gift.available !== false && toggleGift(gift.id)
+  }
+>
+  {selected.includes(gift.id) ? '✓' : ''}
+</span>
+
+<span>
+  <strong>{gift.name}</strong>
+  <small>{gift.brand || ''} {gift.model || ''}</small>
+</span>
+
+<small>
+  {gift.available === false ? 'Indisponível' : 'Disponível'}
+</small>
+</label>
+))}
+</div>
+))}
+<button className="primary-button full" onClick={saveSelection} disabled={loading}>
+  {loading ? 'Salvando...' : 'Salvar minhas escolhas'}
+</button>
+</section>
+)}
 
       {screen === 'login' && (
         <section className="panel">
