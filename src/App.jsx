@@ -5,6 +5,53 @@ import {
   LoaderCircle, CheckCircle, Lock
 } from 'lucide-react'
 
+const GIFT_KEYS = ['gifts', 'items', 'products', 'presents', 'presentes']
+
+// O app não pode presumir um único formato de resposta do banco: aceita categorias
+// com a lista em `gifts` (ou `items`, `products`...), lista plana de presentes e objeto por categoria.
+function normalizeCatalog(raw) {
+  if (!raw) return []
+  const list = Array.isArray(raw)
+    ? raw
+    : Object.entries(raw).map(([name, value]) =>
+        Array.isArray(value) ? { name, gifts: value } : { name, ...value })
+
+  const categories = []
+  const flat = new Map()
+
+  list.forEach((entry, index) => {
+    if (!entry || typeof entry !== 'object') return
+    const key = GIFT_KEYS.find(k => Array.isArray(entry[k]))
+    if (key) {
+      categories.push({
+        id: entry.id ?? entry.name ?? index,
+        name: entry.name ?? entry.category_name ?? entry.title ?? 'Presentes',
+        gifts: entry[key].map(normalizeGift)
+      })
+    } else {
+      const name = entry.category_name ?? entry.category ?? entry.categoria ?? 'Presentes'
+      if (!flat.has(name)) flat.set(name, { id: name, name, gifts: [] })
+      flat.get(name).gifts.push(normalizeGift(entry))
+    }
+  })
+
+  return [...categories, ...flat.values()]
+}
+
+function normalizeGift(gift) {
+  const left = [gift.remaining, gift.slots_left, gift.spots_left, gift.available_slots]
+    .find(v => typeof v === 'number')
+  let available = true
+  if (typeof gift.available === 'boolean') available = gift.available
+  else if (typeof gift.is_available === 'boolean') available = gift.is_available
+  else if (left !== undefined) available = left > 0
+  return { ...gift, id: gift.id ?? gift.gift_id, available }
+}
+
+function normalizeSelected(list) {
+  return (list || []).map(x => (x && typeof x === 'object' ? (x.gift_id ?? x.id) : x))
+}
+
 function GiftOption({ gift, checked, onToggle }) {
   // Indisponível só bloqueia quem ainda não reservou; quem já reservou pode desmarcar e liberar a vaga.
   const blocked = gift.available === false && !checked
@@ -83,7 +130,7 @@ export default function App() {
       if (!data?.guest) throw new Error('Cadastro não encontrado.')
 
       setGuestData(data)
-      setSelected(data.my_gifts || [])
+      setSelected(normalizeSelected(data.my_gifts))
       setScreen('guest')
     } catch (error) {
       setMessage(error.message)
@@ -152,10 +199,14 @@ export default function App() {
     )
   }
 
-  const catalog = guestData?.catalog || []
+  const catalog = normalizeCatalog(guestData?.catalog)
+  const totalGifts = catalog.reduce((n, c) => n + c.gifts.length, 0)
+  if (guestData && totalGifts === 0) {
+    console.warn('[catálogo] nenhum presente reconhecido. Resposta recebida:', guestData.catalog)
+  }
 
   return (
-    <main className="app">
+    <main className="app" data-ui="gift-checkbox-v2">
       <header className="topbar">
         <div className="brand">
           <span className="brand-icon">🧸</span>
@@ -241,13 +292,13 @@ export default function App() {
         <section className="panel wide">
           <h2>Olá, {guestData.guest.full_name}! 💙</h2>
           <p>Escolha os presentes que deseja levar.</p>
-          {catalog.length === 0 && (
+          {totalGifts === 0 && (
             <p className="hint">Não foi possível carregar o catálogo. Vamos conferir a resposta do banco.</p>
           )}
           {catalog.map(category => (
             <div className="category" key={category.id || category.name}>
               <h3>{category.name}</h3>
-              {(category.gifts || []).map(gift => (
+              {category.gifts.map(gift => (
                 <GiftOption
                   key={gift.id}
                   gift={gift}
