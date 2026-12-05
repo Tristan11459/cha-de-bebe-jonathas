@@ -519,3 +519,29 @@ input[type="checkbox"] {
   width: 20px !important;
   height: 20px !important;
 }
+.custom-checkbox {
+  width: 20px;
+  height: 20px;
+  min-width: 20px;
+  border: 2px solid #8ab9d8;
+  border-radius: 5px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #fff;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+  flex: 0 0 20px;
+  cursor: pointer;
+}
+
+.custom-checkbox.checked {
+  background: #3188c9;
+  border-color: #3188c9;
+}
+
+.custom-checkbox.disabled {
+  opacity: .45;
+  cursor: not-allowed;
+}
