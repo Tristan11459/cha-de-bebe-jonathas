@@ -491,3 +491,15 @@ footer small {
     padding: 30px 6%;
   }
 }
+input[type="checkbox"] {
+  display: inline-block !important;
+  appearance: auto !important;
+  -webkit-appearance: checkbox !important;
+  width: 20px !important;
+  height: 20px !important;
+  min-width: 20px !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  cursor: pointer !important;
+  accent-color: #3188c9;
+}
