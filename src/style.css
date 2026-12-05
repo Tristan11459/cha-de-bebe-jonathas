@@ -317,16 +317,6 @@ form input:focus {
   cursor: pointer;
 }
 
-.gift-option input {
-  width: 19px;
-  height: 19px;
-  accent-color: #4a9dd8;
-}
-
-.gift-option span {
-  flex: 1;
-}
-
 .gift-option strong,
 .gift-option small {
   display: block;
@@ -491,74 +481,65 @@ footer small {
     padding: 30px 6%;
   }
 }
-input[type="checkbox"] {
-  display: inline-block !important;
-  appearance: auto !important;
-  -webkit-appearance: checkbox !important;
-  width: 20px !important;
-  height: 20px !important;
-  min-width: 20px !important;
-  opacity: 1 !important;
-  visibility: visible !important;
-  cursor: pointer !important;
-  accent-color: #3188c9;
+/* Seleção de presentes: input real (acessível) + caixa visual ligada ao estado dele */
+.gift-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  opacity: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
 }
+
 .gift-option {
-  display: flex !important;
-  align-items: center !important;
-  gap: 12px !important;
-  cursor: pointer !important;
+  position: relative;
 }
-.gift-option input[type="checkbox"] {
-  display: block !important;
-  flex: 0 0 20px !important;
-  position: static !important;
-  visibility: visible !important;
-  opacity: 1 !important;
-  appearance: auto !important;
-  width: 20px !important;
-  height: 20px !important;
+
+.gift-text {
+  flex: 1;
+  min-width: 0;
 }
+
 .custom-checkbox {
-  width: 20px;
-  height: 20px;
-  min-width: 20px;
-  border: 2px solid #8ab9d8;
-  border-radius: 5px;
+  flex: 0 0 22px;
+  width: 22px;
+  height: 22px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  border: 2px solid #3188c9;
+  border-radius: 6px;
   background: #fff;
   color: #fff;
   font-size: 14px;
   font-weight: 700;
-  flex: 0 0 20px;
-  cursor: pointer;
 }
 
-.custom-checkbox.checked {
-  background: #3188c9;
+.gift-option:hover:not(.is-disabled) {
+  border-color: #8ab9d8;
+}
+
+.gift-option.is-selected {
   border-color: #3188c9;
+  background: #f2f9ff;
 }
 
-.custom-checkbox.disabled {
-  opacity: .45;
+.gift-option.is-selected .custom-checkbox {
+  background: #3188c9;
+}
+
+.gift-input:focus-visible + .custom-checkbox {
+  outline: 3px solid #9fd0f0;
+  outline-offset: 2px;
+}
+
+.gift-option.is-disabled {
+  opacity: .55;
   cursor: not-allowed;
 }
-.gift-option .custom-checkbox {
-  display: inline-flex !important;
-  width: 22px !important;
-  height: 22px !important;
-  min-width: 22px !important;
-  flex: 0 0 22px !important;
-  border: 2px solid #3188c9 !important;
-  background: #ffffff !important;
-  visibility: visible !important;
-  opacity: 1 !important;
-  position: relative !important;
-  z-index: 10 !important;
-}
-.gift-option .custom-checkbox.checked {
-  background: #3188c9 !important;
-  color: white !important;
+
+.gift-option.is-disabled .custom-checkbox {
+  border-color: #9fb3c3;
+  background: #eef3f7;
 }
